@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10120f" />
+    <meta name="description" content="Demo lokal admin portofolio Reifan Ardissa." />
+    <title>Admin Portofolio — Reifan Ardissa</title>
+    <link rel="stylesheet" href="assets/css/admin.css" />
+    <script src="assets/js/portfolio-data.js" defer></script>
+    <script src="assets/js/admin-demo-config.js" defer></script>
+    <script src="assets/js/admin.js" defer></script>
+  </head>
+  <body>
+    <div class="admin-shell">
+      <header class="admin-header">
+        <a class="admin-brand" href="index.html">
+          <span class="brand-mark">R.</span>
+          <span>PORTOFOLIO <span>/</span> ADMIN</span>
+        </a>
+        <a class="preview-link" href="index.html" target="_blank" rel="noopener noreferrer">
+          Lihat situs <span aria-hidden="true">↗</span>
+        </a>
+        <button class="button button-quiet" id="logout-button" type="button" hidden>
+          Keluar
+        </button>
+      </header>
+
+      <main>
+        <section class="admin-intro">
+          <p class="eyebrow"><span class="status-dot"></span> AREA ADMIN</p>
+          <h1>Masuk ke admin<span>.</span></h1>
+          <p>
+            Login untuk mengelola konten portofolio Anda.
+          </p>
+        </section>
+
+        <section class="login-panel" id="login-panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-index">AKSES TERBATAS</p>
+              <h2>Login admin</h2>
+            </div>
+            <span class="section-mark">R.</span>
+          </div>
+          <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
+          <div class="setup-required" id="backend-setup-required" hidden>
+            Kredensial demo lokal belum tersedia. Buat file
+            <code>assets/js/admin-demo-config.js</code> sesuai contoh di README.
+          </div>
+          <form id="admin-login-form" hidden>
+            <label class="field">
+              <span>Username</span>
+              <input id="login-username" name="username" autocomplete="username" required />
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="button button-primary login-submit" type="submit">Masuk</button>
+          </form>
+        </section>
+
+        <aside class="storage-notice" aria-label="Informasi penyimpanan">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p>
+            Mode demo: perubahan disimpan di browser ini saja. Login ini tidak melindungi situs
+            publik; jangan unggah konfigurasi demo ke hosting.
+          </p>
+        </aside>
+
+        <p class="admin-status" id="admin-status" role="status" aria-live="polite" hidden>
+          Perubahan belum disimpan
+        </p>
+
+        <form id="admin-form" hidden>
+          <section class="editor-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">01 / PROFIL</p>
+                <h2>Identitas &amp; tentang</h2>
+              </div>
+              <span class="section-mark">R.</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>Nama lengkap</span>
+                <input id="profile-name" name="name" maxlength="120" required />
+              </label>
+              <label class="field">
+                <span>Profesi / peran</span>
+                <input id="profile-role" name="role" maxlength="100" required />
+              </label>
+              <label class="field field-full">
+                <span>Email kontak</span>
+                <input id="profile-email" name="email" type="email" maxlength="200" required />
+              </label>
+              <label class="field field-full">
+                <span>Tentang saya — paragraf pertama</span>
+                <textarea id="bio-first" name="bioFirst" rows="3" maxlength="1000"></textarea>
+              </label>
+              <label class="field field-full">
+                <span>Tentang saya — paragraf kedua</span>
+                <textarea id="bio-second" name="bioSecond" rows="3" maxlength="1000"></textarea>
+              </label>
+            </div>
+
+            <div class="image-editor">
+              <div class="image-preview profile-preview" id="profile-preview">
+                <span class="preview-monogram">R.</span>
+                <img alt="Pratinjau foto profil" hidden />
+              </div>
+              <div class="image-controls">
+                <h3>Foto profil</h3>
+                <p>Gunakan foto potret yang jelas. Gambar akan dikecilkan agar penyimpanan tetap ringan.</p>
+                <div class="button-row">
+                  <label class="button button-secondary file-button">
+                    Pilih gambar
+                    <input id="profile-image" type="file" accept="image/*" />
+                  </label>
+                  <button class="button button-quiet" type="button" id="remove-profile-image">
+                    Hapus foto
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label class="field image-alt-field">
+              <span>Teks alternatif foto (opsional)</span>
+              <input
+                id="profile-image-alt"
+                name="profileImageAlt"
+                maxlength="160"
+                placeholder="Contoh: Reifan mengenakan jersey esports"
+              />
+            </label>
+          </section>
+
+          <section class="editor-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">02 / PERJALANAN</p>
+                <h2>Pengalaman</h2>
+              </div>
+              <button class="button button-secondary" type="button" id="add-experience">
+                <span aria-hidden="true">+</span> Tambah pengalaman
+              </button>
+            </div>
+            <div class="repeat-list" id="experience-list"></div>
+          </section>
+
+          <section class="editor-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">03 / PILIHAN KARYA</p>
+                <h2>Proyek</h2>
+              </div>
+              <button class="button button-secondary" type="button" id="add-project">
+                <span aria-hidden="true">+</span> Tambah proyek
+              </button>
+            </div>
+            <p class="section-hint">Maksimal 6 proyek. Tambahkan gambar sampul, deskripsi, dan tautan bila ada.</p>
+            <div class="repeat-list" id="project-list"></div>
+          </section>
+
+          <section class="editor-section data-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">04 / DATA</p>
+                <h2>Simpan &amp; cadangkan</h2>
+              </div>
+            </div>
+            <div class="data-actions">
+              <button class="button button-primary" type="submit">Simpan perubahan</button>
+              <button class="button button-secondary" type="button" id="export-data">Ekspor cadangan</button>
+              <label class="button button-secondary file-button">
+                Impor cadangan
+                <input id="import-data" type="file" accept="application/json,.json" />
+              </label>
+              <button class="button button-danger" type="button" id="reset-data">
+                Kembalikan bawaan
+              </button>
+            </div>
+            <p class="data-footnote">
+              Impor akan mengganti data yang sedang diedit. Simpan atau ekspor dulu jika ingin
+              mempertahankannya.
+            </p>
+          </section>
+        </form>
+
+        <footer class="admin-footer">
+          <span>REIFAN / PORTOFOLIO</span>
+          <a href="index.html">Kembali ke situs <span aria-hidden="true">↗</span></a>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
