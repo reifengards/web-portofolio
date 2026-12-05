@@ -4,12 +4,25 @@
     name: "Reifan Ardissa Rachmanto",
     role: "Frontend Developer",
     email: "reifanrachmanto7@gmail.com",
+    githubUrl: "https://github.com",
+    linkedinUrl: "https://www.linkedin.com",
+    socials: [],
+    coverBio:
+      "Membangun antarmuka web yang responsif, interaktif, dan nyaman digunakan dengan ketelitian serta disiplin dari dunia esports kompetitif.",
+    heroPhrases: [
+      { lineOne: "PORTOFOLIO", lineTwo: "DIGITAL." },
+      { lineOne: "FRONTEND", lineTwo: "DEVELOPER." },
+      { lineOne: "INTERACTIVE", lineTwo: "WEBSITES." },
+      { lineOne: "CLEAN", lineTwo: "CODE." },
+      { lineOne: "RESPONSIVE", lineTwo: "UI DESIGN." },
+      { lineOne: "MODERN", lineTwo: "WEB APPS." },
+    ],
     bioFirst:
       "Saya seorang Frontend Developer yang senang membangun pengalaman web. Sebelum menekuni dunia digital, saya pernah berkompetisi sebagai pro player Call of Duty: Mobile.",
     bioSecond:
       "Pengalaman itu mengajarkan saya tentang fokus, konsistensi, dan kerja sama — hal yang saya bawa dalam setiap tantangan baru.",
-    profileImage: "",
-    profileImageAlt: "",
+    profileImage: "assets/img/profile-jogja.jpg",
+    profileImageAlt: "Reifan Ardissa Rachmanto di Tugu Jogja",
     experiences: [
       {
         title: "Frontend Developer",
@@ -18,6 +31,29 @@
       {
         title: "Mantan Pro Player",
         description: "Call of Duty: Mobile — pengalaman di dunia kompetitif esports.",
+      },
+    ],
+    services: [
+      {
+        tag: "WEB DEVELOPMENT",
+        title: "Landing Page & Company Profile",
+        description:
+          "Membangun halaman web yang cepat, responsif, dan tampil rapi di berbagai ukuran layar untuk personal maupun bisnis.",
+        meta: "RESPONSIVE • SEO READY",
+      },
+      {
+        tag: "UI IMPLEMENTATION",
+        title: "Figma to Clean Code",
+        description:
+          "Mengubah desain UI/UX dari Figma menjadi kode HTML, CSS, JavaScript, atau React yang terstruktur dan mudah dirawat.",
+        meta: "PIXEL ACCURATE • CLEAN CODE",
+      },
+      {
+        tag: "INTERACTIVE UI",
+        title: "Website Interaktif & Animasi",
+        description:
+          "Menghidupkan antarmuka web dengan animasi halus, transisi modern, dan mikro-interaksi yang nyaman digunakan.",
+        meta: "SMOOTH MOTION • 60FPS",
       },
     ],
     projects: [
@@ -42,15 +78,24 @@
     }
 
     const data = { ...copyDefaults(), ...value };
-    const textFields = ["name", "role", "email", "bioFirst", "bioSecond"];
+    const textFields = ["name", "role", "email", "githubUrl", "linkedinUrl", "coverBio", "bioFirst", "bioSecond"];
     for (const field of textFields) {
       if (typeof data[field] !== "string" || data[field].length > 5000) {
         throw new Error(`Data "${field}" tidak valid.`);
       }
     }
 
+    if (!Array.isArray(data.heroPhrases) || data.heroPhrases.length > 10) {
+      throw new Error("Data teks judul utama tidak valid (maksimal 10).");
+    }
     if (!Array.isArray(data.experiences) || data.experiences.length > 12) {
       throw new Error("Data pengalaman tidak valid (maksimal 12).");
+    }
+    if (!Array.isArray(data.services) || data.services.length > 6) {
+      throw new Error("Data layanan tidak valid (maksimal 6).");
+    }
+    if (!Array.isArray(data.socials) || data.socials.length > 10) {
+      throw new Error("Data sosial media tidak valid (maksimal 10).");
     }
     if (!Array.isArray(data.projects) || data.projects.length > 6) {
       throw new Error("Data proyek tidak valid (maksimal 6).");
@@ -58,7 +103,11 @@
     if (typeof data.profileImage !== "string" || data.profileImage.length > 600000) {
       throw new Error("Data foto profil tidak valid.");
     }
-    if (data.profileImage && !/^data:image\/(?:jpeg|png|webp);base64,/i.test(data.profileImage)) {
+    if (
+      data.profileImage &&
+      !/^data:image\/(?:jpeg|png|webp);base64,/i.test(data.profileImage) &&
+      !/^assets\/img\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(data.profileImage)
+    ) {
       throw new Error("Format foto profil tidak didukung.");
     }
     if (typeof data.profileImageAlt !== "string" || data.profileImageAlt.length > 160) {
@@ -67,6 +116,19 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       throw new Error("Alamat email tidak valid.");
     }
+
+    data.heroPhrases = data.heroPhrases.map((item) => {
+      if (
+        !item ||
+        typeof item.lineOne !== "string" ||
+        typeof item.lineTwo !== "string" ||
+        item.lineOne.length > 40 ||
+        item.lineTwo.length > 40
+      ) {
+        throw new Error("Salah satu teks judul utama tidak valid.");
+      }
+      return { lineOne: item.lineOne, lineTwo: item.lineTwo };
+    });
 
     data.experiences = data.experiences.map((item) => {
       if (
@@ -79,6 +141,41 @@
         throw new Error("Salah satu data pengalaman tidak valid.");
       }
       return { title: item.title, description: item.description };
+    });
+
+    data.services = data.services.map((item) => {
+      if (
+        !item ||
+        typeof (item.tag || "") !== "string" ||
+        typeof item.title !== "string" ||
+        typeof item.description !== "string" ||
+        typeof (item.meta || "") !== "string" ||
+        (item.tag || "").length > 60 ||
+        item.title.length > 120 ||
+        item.description.length > 500 ||
+        (item.meta || "").length > 80
+      ) {
+        throw new Error("Salah satu data layanan tidak valid.");
+      }
+      return {
+        tag: item.tag || "",
+        title: item.title,
+        description: item.description,
+        meta: item.meta || "",
+      };
+    });
+
+    data.socials = data.socials.map((item) => {
+      if (
+        !item ||
+        typeof item.label !== "string" ||
+        typeof item.url !== "string" ||
+        item.label.length > 60 ||
+        item.url.length > 300
+      ) {
+        throw new Error("Salah satu data sosial media tidak valid.");
+      }
+      return { label: item.label, url: item.url };
     });
 
     data.projects = data.projects.map((item) => {

@@ -241,6 +241,75 @@ a {
   color: #e7c879;
 }
 
+.save-toast {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  width: min(440px, calc(100vw - 32px));
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid rgba(211, 250, 103, 0.4);
+  border-left: 3px solid var(--accent);
+  background: var(--surface-raised);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.save-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.save-toast-icon {
+  display: grid;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.save-toast p {
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.save-toast-close {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.save-toast-close:hover,
+.save-toast-close:focus-visible {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-toast {
+    transition: none;
+  }
+}
+
 @media (max-width: 640px) {
   .login-panel {
     padding: 21px 18px 23px;
@@ -303,8 +372,10 @@ a {
 }
 
 .field input,
+.field select,
 .field textarea,
 .repeat-item input,
+.repeat-item select,
 .repeat-item textarea {
   width: 100%;
   border: 1px solid rgba(240, 240, 233, 0.16);
@@ -320,9 +391,16 @@ a {
 }
 
 .field input,
-.repeat-item input {
+.field select,
+.repeat-item input,
+.repeat-item select {
   min-height: 42px;
   padding: 10px 12px;
+}
+
+.field select,
+.repeat-item select {
+  cursor: pointer;
 }
 
 .field textarea,
@@ -334,8 +412,10 @@ a {
 }
 
 .field input:focus,
+.field select:focus,
 .field textarea:focus,
 .repeat-item input:focus,
+.repeat-item select:focus,
 .repeat-item textarea:focus {
   border-color: rgba(211, 250, 103, 0.65);
   box-shadow: 0 0 0 2px rgba(211, 250, 103, 0.08);
@@ -699,5 +779,120 @@ a {
 
   .data-actions .button {
     width: 100%;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 185px;
+}
+
+.admin-sticky-dock {
+  position: sticky;
+  top: 10px;
+  z-index: 40;
+  margin-bottom: 18px;
+  border: 1px solid rgba(211, 250, 103, 0.28);
+  background: rgba(16, 18, 15, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.data-section-pinned {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding: 14px 16px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+
+.data-pinned-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.data-pinned-row h2 {
+  margin: 2px 0 0;
+  font-size: 16px;
+}
+
+.data-section-pinned .data-actions {
+  gap: 8px;
+  padding-top: 0;
+}
+
+.data-section-pinned .button {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+
+.data-section-pinned .data-footnote {
+  margin-top: 8px;
+}
+
+.admin-quick-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+}
+
+.admin-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.admin-quick-links a {
+  padding: 5px 9px;
+  border: 1px solid rgba(240, 240, 233, 0.12);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+
+.admin-quick-links a:hover {
+  border-color: rgba(211, 250, 103, 0.5);
+  background: rgba(211, 250, 103, 0.08);
+  color: var(--accent);
+}
+
+.admin-subsection {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-subsection h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-subsection .section-hint {
+  margin: 0;
+}
+
+@media (max-width: 680px) {
+  .admin-sticky-dock {
+    position: static;
+  }
+
+  .data-pinned-row {
+    flex-direction: column;
+    align-items: stretch;
   }
 }

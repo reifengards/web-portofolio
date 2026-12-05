@@ -73,12 +73,56 @@
           Perubahan belum disimpan
         </p>
 
+        <div class="save-toast" id="save-toast" role="status" aria-live="polite" hidden>
+          <span class="save-toast-icon" aria-hidden="true">✓</span>
+          <p id="save-toast-message"></p>
+          <button class="save-toast-close" id="save-toast-close" type="button" aria-label="Tutup notifikasi">
+            ×
+          </button>
+        </div>
+
         <form id="admin-form" hidden>
-          <section class="editor-section">
+          <div class="admin-sticky-dock">
+            <section class="editor-section data-section data-section-pinned" id="sec-data">
+              <div class="data-pinned-row">
+                <div>
+                  <p class="section-index">00 / DATA &amp; SIMPAN</p>
+                  <h2>Simpan &amp; cadangkan</h2>
+                </div>
+                <div class="data-actions">
+                  <button class="button button-primary" type="submit">Simpan perubahan</button>
+                  <button class="button button-secondary" type="button" id="export-data">Ekspor cadangan</button>
+                  <label class="button button-secondary file-button">
+                    Impor cadangan
+                    <input id="import-data" type="file" accept="application/json,.json" />
+                  </label>
+                  <button class="button button-danger" type="button" id="reset-data">
+                    Kembalikan bawaan
+                  </button>
+                </div>
+              </div>
+              <p class="data-footnote">
+                Impor akan mengganti data yang sedang diedit. Simpan atau ekspor dulu jika ingin mempertahankannya.
+              </p>
+            </section>
+
+            <nav class="admin-quick-nav" aria-label="Navigasi bagian admin">
+              <div class="admin-quick-links">
+                <a href="#sec-beranda">01 Beranda</a>
+                <a href="#sec-profil">02 Tentang</a>
+                <a href="#sec-pengalaman">03 Pengalaman</a>
+                <a href="#sec-layanan">04 Layanan</a>
+                <a href="#sec-karya">05 Karya</a>
+                <a href="#sec-kontak">06 Kontak &amp; Sosmed</a>
+              </div>
+            </nav>
+          </div>
+
+          <section class="editor-section" id="sec-beranda">
             <div class="section-heading">
               <div>
-                <p class="section-index">01 / PROFIL</p>
-                <h2>Identitas &amp; tentang</h2>
+                <p class="section-index">01 / HALAMAN UTAMA</p>
+                <h2>Identitas &amp; judul beranda</h2>
               </div>
               <span class="section-mark">R.</span>
             </div>
@@ -93,9 +137,34 @@
                 <input id="profile-role" name="role" maxlength="100" required />
               </label>
               <label class="field field-full">
-                <span>Email kontak</span>
-                <input id="profile-email" name="email" type="email" maxlength="200" required />
+                <span>Deskripsi singkat (halaman utama)</span>
+                <textarea id="cover-bio" name="coverBio" rows="2" maxlength="400"></textarea>
               </label>
+            </div>
+
+            <div class="admin-subsection">
+              <div class="section-heading">
+                <div>
+                  <h3>Teks animasi ketik (judul utama)</h3>
+                  <p class="section-hint">Teks yang diketik &amp; dihapus bergantian di halaman pertama (maksimal 10 pasang baris).</p>
+                </div>
+                <button class="button button-secondary" type="button" id="add-hero-phrase">
+                  <span aria-hidden="true">+</span> Tambah teks judul
+                </button>
+              </div>
+              <div class="repeat-list" id="hero-phrase-list"></div>
+            </div>
+          </section>
+
+          <section class="editor-section" id="sec-profil">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">02 / TENTANG SAYA</p>
+                <h2>Biodata &amp; foto profil</h2>
+              </div>
+            </div>
+
+            <div class="field-grid">
               <label class="field field-full">
                 <span>Tentang saya — paragraf pertama</span>
                 <textarea id="bio-first" name="bioFirst" rows="3" maxlength="1000"></textarea>
@@ -136,10 +205,10 @@
             </label>
           </section>
 
-          <section class="editor-section">
+          <section class="editor-section" id="sec-pengalaman">
             <div class="section-heading">
               <div>
-                <p class="section-index">02 / PERJALANAN</p>
+                <p class="section-index">03 / PERJALANAN</p>
                 <h2>Pengalaman</h2>
               </div>
               <button class="button button-secondary" type="button" id="add-experience">
@@ -149,10 +218,24 @@
             <div class="repeat-list" id="experience-list"></div>
           </section>
 
-          <section class="editor-section">
+          <section class="editor-section" id="sec-layanan">
             <div class="section-heading">
               <div>
-                <p class="section-index">03 / PILIHAN KARYA</p>
+                <p class="section-index">04 / LAYANAN (WHAT I DO)</p>
+                <h2>Layanan</h2>
+              </div>
+              <button class="button button-secondary" type="button" id="add-service">
+                <span aria-hidden="true">+</span> Tambah layanan
+              </button>
+            </div>
+            <p class="section-hint">Maksimal 6 layanan yang ditampilkan di halaman publik.</p>
+            <div class="repeat-list" id="service-list"></div>
+          </section>
+
+          <section class="editor-section" id="sec-karya">
+            <div class="section-heading">
+              <div>
+                <p class="section-index">05 / PILIHAN KARYA</p>
                 <h2>Proyek</h2>
               </div>
               <button class="button button-secondary" type="button" id="add-project">
@@ -163,28 +246,41 @@
             <div class="repeat-list" id="project-list"></div>
           </section>
 
-          <section class="editor-section data-section">
+          <section class="editor-section" id="sec-kontak">
             <div class="section-heading">
               <div>
-                <p class="section-index">04 / DATA</p>
-                <h2>Simpan &amp; cadangkan</h2>
+                <p class="section-index">06 / KONTAK &amp; SOSIAL MEDIA</p>
+                <h2>Email &amp; tautan sosial</h2>
               </div>
             </div>
-            <div class="data-actions">
-              <button class="button button-primary" type="submit">Simpan perubahan</button>
-              <button class="button button-secondary" type="button" id="export-data">Ekspor cadangan</button>
-              <label class="button button-secondary file-button">
-                Impor cadangan
-                <input id="import-data" type="file" accept="application/json,.json" />
+
+            <div class="field-grid">
+              <label class="field field-full">
+                <span>Email kontak</span>
+                <input id="profile-email" name="email" type="email" maxlength="200" required />
               </label>
-              <button class="button button-danger" type="button" id="reset-data">
-                Kembalikan bawaan
-              </button>
+              <label class="field">
+                <span>URL GitHub</span>
+                <input id="profile-github" name="githubUrl" type="url" maxlength="300" placeholder="https://github.com/username" />
+              </label>
+              <label class="field">
+                <span>URL LinkedIn</span>
+                <input id="profile-linkedin" name="linkedinUrl" type="url" maxlength="300" placeholder="https://linkedin.com/in/username" />
+              </label>
             </div>
-            <p class="data-footnote">
-              Impor akan mengganti data yang sedang diedit. Simpan atau ekspor dulu jika ingin
-              mempertahankannya.
-            </p>
+
+            <div class="admin-subsection">
+              <div class="section-heading">
+                <div>
+                  <h3>Sosial media lainnya</h3>
+                  <p class="section-hint">Pilih platform sosial media dan masukkan URL untuk ditampilkan di bagian Kontak halaman publik.</p>
+                </div>
+                <button class="button button-secondary" type="button" id="add-social">
+                  <span aria-hidden="true">+</span> Tambah sosial media
+                </button>
+              </div>
+              <div class="repeat-list" id="social-list"></div>
+            </div>
           </section>
         </form>
 

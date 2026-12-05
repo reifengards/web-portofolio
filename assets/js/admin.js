@@ -1,21 +1,47 @@
 const form = document.querySelector("#admin-form");
 const statusMessage = document.querySelector("#admin-status");
+const saveToast = document.querySelector("#save-toast");
+const saveToastMessage = document.querySelector("#save-toast-message");
+const saveToastClose = document.querySelector("#save-toast-close");
 const loginPanel = document.querySelector("#login-panel");
 const loginForm = document.querySelector("#admin-login-form");
 const loginStatus = document.querySelector("#login-status");
 const setupRequired = document.querySelector("#backend-setup-required");
 const logoutButton = document.querySelector("#logout-button");
 const experienceList = document.querySelector("#experience-list");
+const heroPhraseList = document.querySelector("#hero-phrase-list");
+const serviceList = document.querySelector("#service-list");
 const projectList = document.querySelector("#project-list");
+const socialList = document.querySelector("#social-list");
 const profilePreview = document.querySelector("#profile-preview");
 const demoCredentials = window.PORTFOLIO_DEMO_CREDENTIALS;
 let profileImage = "";
 let draft;
 let initialLoadError = "";
+let saveToastTimer;
+let saveToastHideTimer;
 
 function showStatus(message, state) {
   statusMessage.textContent = message;
   statusMessage.dataset.state = state || "";
+}
+
+function dismissSaveToast() {
+  window.clearTimeout(saveToastTimer);
+  window.clearTimeout(saveToastHideTimer);
+  saveToast.classList.remove("is-visible");
+  saveToastHideTimer = window.setTimeout(() => {
+    saveToast.hidden = true;
+  }, 200);
+}
+
+function showSaveToast(message) {
+  window.clearTimeout(saveToastTimer);
+  window.clearTimeout(saveToastHideTimer);
+  saveToastMessage.textContent = message;
+  saveToast.hidden = false;
+  window.requestAnimationFrame(() => saveToast.classList.add("is-visible"));
+  saveToastTimer = window.setTimeout(dismissSaveToast, 4000);
 }
 
 function showLoginStatus(message, state) {
@@ -89,10 +115,38 @@ function textField(label, field, value, options) {
   return `<label class="field ${settings.className || ""}"><span>${label}</span>${control}</label>`;
 }
 
+const SOCIAL_OPTIONS = [
+  "Instagram",
+  "TikTok",
+  "X / Twitter",
+  "YouTube",
+  "Facebook",
+  "Threads",
+  "Discord",
+  "WhatsApp",
+  "Behance",
+  "Dribbble",
+  "Website",
+];
+
+function selectField(label, field, value, choices) {
+  const options = choices.includes(value) || !value ? choices : [value, ...choices];
+  const optionMarkup = options
+    .map(
+      (choice) =>
+        `<option value="${escapeHTML(choice)}" ${choice === value ? "selected" : ""}>${escapeHTML(choice)}</option>`,
+    )
+    .join("");
+  return `<label class="field"><span>${label}</span><select data-field="${field}">${optionMarkup}</select></label>`;
+}
+
 function renderProfile(data) {
   form.elements.name.value = data.name;
   form.elements.role.value = data.role;
   form.elements.email.value = data.email;
+  form.elements.githubUrl.value = data.githubUrl || "";
+  form.elements.linkedinUrl.value = data.linkedinUrl || "";
+  form.elements.coverBio.value = data.coverBio || "";
   form.elements.bioFirst.value = data.bioFirst;
   form.elements.bioSecond.value = data.bioSecond;
   profileImage = data.profileImage;
@@ -174,10 +228,96 @@ function renderProjects(projects) {
     .join("");
 }
 
+function renderHeroPhrases(phrases) {
+  if (phrases.length === 0) {
+    heroPhraseList.innerHTML = '<p class="empty-list">Belum ada teks judul. Tambahkan minimal satu teks judul.</p>';
+    return;
+  }
+
+  heroPhraseList.innerHTML = phrases
+    .map(
+      (item, index) => `
+        <article class="repeat-item" data-hero-phrase>
+          <div class="repeat-item-header">
+            <strong>JUDUL ${(index + 1).toString().padStart(2, "0")}</strong>
+            <div class="repeat-item-actions">
+              <button class="button button-secondary" type="button" data-move="up" aria-label="Pindahkan judul ke atas">↑</button>
+              <button class="button button-secondary" type="button" data-move="down" aria-label="Pindahkan judul ke bawah">↓</button>
+              <button class="button button-danger" type="button" data-remove="hero-phrase">Hapus</button>
+            </div>
+          </div>
+          <div class="repeat-fields">
+            ${textField("Baris 1 (putih)", "lineOne", item.lineOne, { required: true, maxlength: 40 })}
+            ${textField("Baris 2 (hijau)", "lineTwo", item.lineTwo, { required: true, maxlength: 40 })}
+          </div>
+        </article>`,
+    )
+    .join("");
+}
+
+function renderServices(services) {
+  if (services.length === 0) {
+    serviceList.innerHTML = '<p class="empty-list">Belum ada layanan. Tambahkan layanan pertama Anda.</p>';
+    return;
+  }
+
+  serviceList.innerHTML = services
+    .map(
+      (item, index) => `
+        <article class="repeat-item" data-service>
+          <div class="repeat-item-header">
+            <strong>LAYANAN ${(index + 1).toString().padStart(2, "0")}</strong>
+            <div class="repeat-item-actions">
+              <button class="button button-secondary" type="button" data-move="up" aria-label="Pindahkan layanan ke atas">↑</button>
+              <button class="button button-secondary" type="button" data-move="down" aria-label="Pindahkan layanan ke bawah">↓</button>
+              <button class="button button-danger" type="button" data-remove="service">Hapus</button>
+            </div>
+          </div>
+          <div class="repeat-fields">
+            ${textField("Judul layanan", "title", item.title, { required: true, maxlength: 120 })}
+            ${textField("Label kategori (opsional)", "tag", item.tag || "", { maxlength: 60 })}
+            ${textField("Deskripsi layanan", "description", item.description, { multiline: true, className: "field-description", maxlength: 500 })}
+            ${textField("Catatan bawah (opsional)", "meta", item.meta || "", { maxlength: 80 })}
+          </div>
+        </article>`,
+    )
+    .join("");
+}
+
+function renderSocials(socials) {
+  if (socials.length === 0) {
+    socialList.innerHTML = '<p class="empty-list">Belum ada sosial media tambahan. Klik "+ Tambah sosial media" bila ingin menambahkan.</p>';
+    return;
+  }
+
+  socialList.innerHTML = socials
+    .map(
+      (item, index) => `
+        <article class="repeat-item" data-social>
+          <div class="repeat-item-header">
+            <strong>SOSIAL MEDIA ${(index + 1).toString().padStart(2, "0")}</strong>
+            <div class="repeat-item-actions">
+              <button class="button button-secondary" type="button" data-move="up" aria-label="Pindahkan sosial media ke atas">↑</button>
+              <button class="button button-secondary" type="button" data-move="down" aria-label="Pindahkan sosial media ke bawah">↓</button>
+              <button class="button button-danger" type="button" data-remove="social">Hapus</button>
+            </div>
+          </div>
+          <div class="repeat-fields">
+            ${selectField("Pilih sosial media", "label", item.label || "Instagram", SOCIAL_OPTIONS)}
+            ${textField("Tautan URL", "url", item.url, { required: true, maxlength: 300 })}
+          </div>
+        </article>`,
+    )
+    .join("");
+}
+
 function render(data) {
   renderProfile(data);
+  renderHeroPhrases(data.heroPhrases || []);
   renderExperiences(data.experiences);
+  renderServices(data.services || []);
   renderProjects(data.projects);
+  renderSocials(data.socials || []);
 }
 
 function readFormData() {
@@ -185,6 +325,13 @@ function readFormData() {
     name: form.elements.name.value.trim(),
     role: form.elements.role.value.trim(),
     email: form.elements.email.value.trim(),
+    githubUrl: form.elements.githubUrl.value.trim(),
+    linkedinUrl: form.elements.linkedinUrl.value.trim(),
+    coverBio: form.elements.coverBio.value.trim(),
+    heroPhrases: [...heroPhraseList.querySelectorAll("[data-hero-phrase]")].map((item) => ({
+      lineOne: item.querySelector('[data-field="lineOne"]').value.trim(),
+      lineTwo: item.querySelector('[data-field="lineTwo"]').value.trim(),
+    })),
     bioFirst: form.elements.bioFirst.value.trim(),
     bioSecond: form.elements.bioSecond.value.trim(),
     profileImage,
@@ -193,6 +340,12 @@ function readFormData() {
       title: item.querySelector('[data-field="title"]').value.trim(),
       description: item.querySelector('[data-field="description"]').value.trim(),
     })),
+    services: [...serviceList.querySelectorAll("[data-service]")].map((item) => ({
+      title: item.querySelector('[data-field="title"]').value.trim(),
+      tag: item.querySelector('[data-field="tag"]').value.trim(),
+      description: item.querySelector('[data-field="description"]').value.trim(),
+      meta: item.querySelector('[data-field="meta"]').value.trim(),
+    })),
     projects: [...projectList.querySelectorAll("[data-project]")].map((item) => ({
       title: item.querySelector('[data-field="title"]').value.trim(),
       category: item.querySelector('[data-field="category"]').value.trim(),
@@ -200,6 +353,10 @@ function readFormData() {
       imageAlt: item.querySelector('[data-field="imageAlt"]').value.trim(),
       url: item.querySelector('[data-field="url"]').value.trim(),
       image: item.dataset.image || "",
+    })),
+    socials: [...socialList.querySelectorAll("[data-social]")].map((item) => ({
+      label: item.querySelector('[data-field="label"]').value.trim(),
+      url: item.querySelector('[data-field="url"]').value.trim(),
     })),
   };
 }
@@ -281,7 +438,14 @@ function moveItem(button) {
 }
 
 function updateItemNumbers(list) {
-  const label = list.id === "experience-list" ? "PENGALAMAN" : "PROYEK";
+  const labels = {
+    "hero-phrase-list": "JUDUL",
+    "experience-list": "PENGALAMAN",
+    "service-list": "LAYANAN",
+    "project-list": "PROYEK",
+    "social-list": "SOSIAL MEDIA",
+  };
+  const label = labels[list.id] || "ITEM";
   list.querySelectorAll(".repeat-item-header strong").forEach((heading, index) => {
     heading.textContent = `${label} ${(index + 1).toString().padStart(2, "0")}`;
   });
@@ -314,16 +478,32 @@ logoutButton.addEventListener("click", () => {
 
 form.addEventListener("input", markDirty);
 
+saveToastClose.addEventListener("click", dismissSaveToast);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   try {
     draft = window.PortfolioStore.save(collectData());
     render(draft);
     showStatus("Perubahan tersimpan di browser ini.", "success");
+    showSaveToast("Berhasil disimpan! Perubahan portofolio sudah tersimpan di browser ini.");
   } catch (error) {
     console.error("Perubahan tidak dapat disimpan:", error);
     showStatus(`Gagal menyimpan: ${error.message}`, "error");
   }
+});
+
+document.querySelector("#add-hero-phrase").addEventListener("click", () => {
+  const current = [...heroPhraseList.querySelectorAll("[data-hero-phrase]")].length;
+  if (current >= 10) {
+    showStatus("Maksimal 10 teks judul.", "error");
+    return;
+  }
+  const items = readFormData().heroPhrases;
+  items.push({ lineOne: "", lineTwo: "" });
+  renderHeroPhrases(items);
+  markDirty();
+  heroPhraseList.querySelector("[data-hero-phrase]:last-child [data-field='lineOne']").focus();
 });
 
 document.querySelector("#add-experience").addEventListener("click", () => {
@@ -339,6 +519,19 @@ document.querySelector("#add-experience").addEventListener("click", () => {
   experienceList.querySelector("[data-experience]:last-child [data-field='title']").focus();
 });
 
+document.querySelector("#add-service").addEventListener("click", () => {
+  const current = [...serviceList.querySelectorAll("[data-service]")].length;
+  if (current >= 6) {
+    showStatus("Maksimal 6 layanan.", "error");
+    return;
+  }
+  const items = readFormData().services;
+  items.push({ tag: "", title: "", description: "", meta: "" });
+  renderServices(items);
+  markDirty();
+  serviceList.querySelector("[data-service]:last-child [data-field='title']").focus();
+});
+
 document.querySelector("#add-project").addEventListener("click", () => {
   const current = [...projectList.querySelectorAll("[data-project]")].length;
   if (current >= 6) {
@@ -352,11 +545,24 @@ document.querySelector("#add-project").addEventListener("click", () => {
   projectList.querySelector("[data-project]:last-child [data-field='title']").focus();
 });
 
+document.querySelector("#add-social").addEventListener("click", () => {
+  const current = [...socialList.querySelectorAll("[data-social]")].length;
+  if (current >= 10) {
+    showStatus("Maksimal 10 sosial media.", "error");
+    return;
+  }
+  const socials = readFormData().socials;
+  socials.push({ label: "Instagram", url: "" });
+  renderSocials(socials);
+  markDirty();
+  socialList.querySelector("[data-social]:last-child [data-field='url']").focus();
+});
+
 form.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
-  if (button.dataset.remove === "experience" || button.dataset.remove === "project") {
+  if (["hero-phrase", "experience", "service", "project", "social"].includes(button.dataset.remove)) {
     const item = button.closest(".repeat-item");
     const list = item.parentElement;
     item.remove();
