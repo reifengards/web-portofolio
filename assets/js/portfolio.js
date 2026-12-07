@@ -353,9 +353,10 @@ function renderPortfolio(data) {
   });
 
   const profileArt = document.querySelector(".profile-art");
-  document
-    .querySelector(".cover-art")
-    .setAttribute("aria-label", `Kenali ${data.name}`);
+  const coverArt = document.querySelector(".cover-art");
+  if (coverArt) {
+    coverArt.setAttribute("aria-label", `Kenali ${data.name}`);
+  }
   profileArt.setAttribute(
     "aria-label",
     data.profileImage ? `Foto profil ${data.name}` : `Ilustrasi monogram ${data.name}`,
@@ -465,6 +466,9 @@ try {
 }
 
 document.querySelector("#current-year").textContent = String(new Date().getFullYear());
+document.querySelectorAll("[data-contact-year]").forEach((el) => {
+  el.textContent = String(new Date().getFullYear());
+});
 
 window.addEventListener("storage", (event) => {
   if (event.key !== window.PortfolioStore.key) return;
@@ -477,13 +481,31 @@ window.addEventListener("storage", (event) => {
   }
 });
 
+async function loadPortfolioFromSupabase() {
+  if (!window.PortfolioBackend.configured) return;
+  try {
+    const remoteData = await window.PortfolioBackend.loadContent();
+    if (!remoteData || Object.keys(remoteData).length === 0) return;
+    const updated = window.PortfolioStore.normalize(remoteData);
+    renderPortfolio(updated);
+    setupHeroTyping(updated.heroPhrases);
+  } catch (error) {
+    console.error("Konten portofolio dari Supabase gagal dimuat:", error);
+    showSiteNotice(
+      "Konten terbaru belum dapat dimuat dari database. Situs menampilkan salinan lokal.",
+    );
+  }
+}
+
+loadPortfolioFromSupabase();
+
 // ==========================================================================
 // Animations & Interactive Enhancements
 // ==========================================================================
 
 function setupScrollReveals() {
   const staticTargets = document.querySelectorAll(
-    ".about-copy, .profile-art, .experience-copy, .services-heading, .work-heading, .work-filters, .work-tools-header, .work-tools-marquee, .contact-title, .contact-bottom",
+    ".about-copy, .profile-art, .experience-copy, .services-heading, .work-heading, .work-filters, .work-tools-header, .work-tools-marquee, .contact-editorial, .contact-card",
   );
   const staggeredGroups = [
     document.querySelectorAll(".experience-item"),
@@ -678,13 +700,15 @@ function setupCopyEmail() {
       "";
     if (!email) return;
 
+    const labelEl = copyBtn.querySelector("[data-copy-label]") || copyBtn;
+
     try {
       await navigator.clipboard.writeText(email);
-      copyBtn.textContent = "TERSALIN ✓";
+      labelEl.textContent = "EMAIL TERSALIN ✓";
       copyBtn.classList.add("is-copied");
       showToast(`Email disalin: ${email}`);
       window.setTimeout(() => {
-        copyBtn.textContent = "SALIN";
+        labelEl.textContent = "SALIN ALAMAT EMAIL";
         copyBtn.classList.remove("is-copied");
       }, 2000);
     } catch {
@@ -716,6 +740,7 @@ function setupHeroTyping(customPhrases) {
 
   const lineOneEl = headline.querySelector(".typing-line-one");
   const lineTwoEl = headline.querySelector(".typing-line-two");
+  const cursorEl = headline.querySelector(".typing-cursor");
   if (!lineOneEl || !lineTwoEl) return;
 
   window.clearTimeout(heroTypingTimer);
@@ -740,8 +765,17 @@ function setupHeroTyping(customPhrases) {
 
   const phrases = source.length > 0 ? source : fallbackPhrases;
 
+  const placeCursor = (count, firstLen) => {
+    if (!cursorEl) return;
+    const anchor = count <= firstLen ? lineOneEl : lineTwoEl;
+    if (cursorEl.previousElementSibling !== anchor) {
+      anchor.after(cursorEl);
+    }
+  };
+
   lineOneEl.textContent = phrases[0][0];
   lineTwoEl.textContent = phrases[0][1];
+  placeCursor(phrases[0][0].length + phrases[0][1].length, phrases[0][0].length);
 
   if (prefersReducedMotion.matches || phrases.length === 1) {
     return;
@@ -755,6 +789,7 @@ function setupHeroTyping(customPhrases) {
     const firstLen = first.length;
     lineOneEl.textContent = first.slice(0, Math.min(count, firstLen));
     lineTwoEl.textContent = count > firstLen ? second.slice(0, count - firstLen) : "";
+    placeCursor(count, firstLen);
   };
 
   const tick = () => {

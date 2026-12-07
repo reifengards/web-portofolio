@@ -11,6 +11,9 @@
     <title>Reifan Ardissa — Portofolio</title>
     <link rel="stylesheet" href="assets/css/portfolio.css" />
     <script src="assets/js/portfolio-data.js" defer></script>
+    <script src="assets/js/supabase-config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="assets/js/supabase-client.js" defer></script>
     <script src="assets/js/portfolio.js" defer></script>
   </head>
   <body>
@@ -66,22 +69,6 @@
             </p>
             <a class="cover-cta" href="#karya">JELAJAHI KARYA <span aria-hidden="true">↘</span></a>
           </div>
-
-          <a class="cover-art has-cover-photo" href="#tentang" aria-label="Kenali Reifan Ardissa Rachmanto">
-            <img
-              class="cover-photo"
-              src="assets/img/hero-mountain.jpg"
-              alt="Reifan Ardissa Rachmanto di pegunungan berkabut"
-            />
-            <div class="cover-art-grid"></div>
-            <div class="cover-art-orbit orbit-a"></div>
-            <div class="cover-art-orbit orbit-b"></div>
-            <div class="cover-art-glow"></div>
-            <span class="cover-art-index">PLAYER<br />BECOMES<br />CREATOR</span>
-            <div class="cover-art-monogram">R<span>.</span></div>
-            <span class="cover-art-caption">KREATIVITAS BERTEMU KODE</span>
-            <span class="cover-art-mark" aria-hidden="true">↗</span>
-          </a>
         </div>
 
         <div class="panel-footer">
@@ -313,27 +300,49 @@
 
         <div class="contact-decoration contact-decoration-one" aria-hidden="true"></div>
         <div class="contact-decoration contact-decoration-two" aria-hidden="true"></div>
-        <div class="contact-content">
-          <div class="contact-title">
-            <p class="eyebrow"><span class="status-dot"></span> LANGKAH BERIKUTNYA DIMULAI DI SINI</p>
-            <h2>TERIMA<br class="mobile-break" /> KASIH<span class="accent-text">.</span></h2>
-            <p class="contact-subtitle">LET'S WORK TOGETHER</p>
+        <div class="contact-content contact-editorial-grid">
+          <div class="contact-editorial">
+            <p class="eyebrow contact-eyebrow">
+              <span class="contact-rule" aria-hidden="true"></span>
+              <span>PUNYA PROYEK DALAM PIKIRAN?</span>
+            </p>
+            <h2 class="contact-headline">
+              <span class="contact-line-one">Mari buat</span>
+              <span class="contact-line-two accent-text">sesuatu yang</span>
+              <span class="contact-line-three">bermakna.</span>
+            </h2>
+            <div class="contact-editorial-foot">
+              <p class="contact-editorial-desc">
+                Saya membantu mengubah ide menjadi pengalaman digital yang rapi, intuitif, dan berkarakter.
+              </p>
+              <span class="contact-pointer-arrow" aria-hidden="true">→</span>
+            </div>
           </div>
 
-          <div class="contact-bottom">
-            <div class="contact-details">
-              <div class="contact-row-group">
-                <a class="contact-row" data-contact-link href="mailto:reifanrachmanto7@gmail.com">
-                  <span class="contact-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><path d="M4 6.5h16v11H4z" /><path d="m4.5 7 7.5 6 7.5-6" /></svg>
-                  </span>
-                  <span><small>EMAIL</small><span data-email>reifanrachmanto7@gmail.com</span></span>
-                  <span class="contact-arrow" aria-hidden="true">↗</span>
-                </a>
-                <button class="copy-email-btn" type="button" data-copy-email aria-label="Salin alamat email">
-                  SALIN
-                </button>
-              </div>
+          <aside class="contact-card" aria-label="Kartu kontak">
+            <span class="contact-card-tab" aria-hidden="true"></span>
+            <div class="contact-card-top">
+              <span>LET'S TALK / <span data-contact-year>2026</span></span>
+            </div>
+
+            <div class="contact-card-email-block">
+              <span class="contact-card-label">KIRIM PESAN KE</span>
+              <a class="contact-card-email" data-contact-link data-email href="mailto:reifanrachmanto7@gmail.com">
+                reifanrachmanto7@gmail.com
+              </a>
+              <button
+                class="contact-copy-row"
+                type="button"
+                data-copy-email
+                aria-label="Salin alamat email"
+              >
+                <span data-copy-label>SALIN ALAMAT EMAIL</span>
+                <span class="contact-copy-shortcut" aria-hidden="true">⌘ C</span>
+              </button>
+            </div>
+
+            <div class="contact-card-socials-block">
+              <span class="contact-card-label">TERHUBUNG</span>
               <div class="contact-socials">
                 <a
                   class="social-link"
@@ -369,19 +378,18 @@
                 </a>
                 <span class="extra-socials" data-extra-socials></span>
               </div>
-              <p class="contact-note">Terbuka untuk percakapan dan peluang kolaborasi.</p>
             </div>
-            <div class="contact-signoff">
-              <span class="signature-mark">R<span>.</span></span>
-              <p><span data-name>REIFAN ARDISSA RACHMANTO</span><br /><span data-role>FRONTEND DEVELOPER</span></p>
-              <span class="signoff-rule"></span>
-            </div>
-          </div>
+
+            <a class="contact-cta-btn" data-contact-link href="mailto:reifanrachmanto7@gmail.com">
+              <span>MULAI PERCAKAPAN</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </aside>
         </div>
 
         <footer class="panel-footer contact-footer">
+          <span><span data-role>FRONTEND DEVELOPER</span> — INDONESIA</span>
           <span>© <span id="current-year">2026</span> <span data-name>REIFAN ARDISSA RACHMANTO</span></span>
-          <a href="#beranda">DIBUAT DENGAN RASA INGIN TAHU <span aria-hidden="true">✳</span></a>
         </footer>
       </section>
     </main>

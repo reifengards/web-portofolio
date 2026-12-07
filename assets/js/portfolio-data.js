@@ -72,6 +72,14 @@
     return JSON.parse(JSON.stringify(defaults));
   }
 
+  function isHttpsUrl(value) {
+    try {
+      return new URL(value).protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
   function normalize(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) {
       throw new Error("Format data portofolio tidak valid.");
@@ -106,7 +114,8 @@
     if (
       data.profileImage &&
       !/^data:image\/(?:jpeg|png|webp);base64,/i.test(data.profileImage) &&
-      !/^assets\/img\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(data.profileImage)
+      !/^assets\/img\/[a-z0-9._-]+\.(?:jpe?g|png|webp)$/i.test(data.profileImage) &&
+      !isHttpsUrl(data.profileImage)
     ) {
       throw new Error("Format foto profil tidak didukung.");
     }
@@ -196,7 +205,11 @@
       ) {
         throw new Error("Salah satu data proyek tidak valid.");
       }
-      if (item.image && !/^data:image\/(?:jpeg|png|webp);base64,/i.test(item.image)) {
+      if (
+        item.image &&
+        !/^data:image\/(?:jpeg|png|webp);base64,/i.test(item.image) &&
+        !isHttpsUrl(item.image)
+      ) {
         throw new Error("Format gambar proyek tidak didukung.");
       }
       return {

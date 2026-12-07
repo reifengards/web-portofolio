@@ -8,7 +8,9 @@
     <title>Admin Portofolio — Reifan Ardissa</title>
     <link rel="stylesheet" href="assets/css/admin.css" />
     <script src="assets/js/portfolio-data.js" defer></script>
-    <script src="assets/js/admin-demo-config.js" defer></script>
+    <script src="assets/js/supabase-config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="assets/js/supabase-client.js" defer></script>
     <script src="assets/js/admin.js" defer></script>
   </head>
   <body>
@@ -45,13 +47,19 @@
           </div>
           <p class="login-status" id="login-status" role="status" aria-live="polite"></p>
           <div class="setup-required" id="backend-setup-required" hidden>
-            Kredensial demo lokal belum tersedia. Buat file
-            <code>assets/js/admin-demo-config.js</code> sesuai contoh di README.
+            Konfigurasi Supabase belum tersedia. Isi Project URL dan Publishable key di
+            <code>assets/js/supabase-config.js</code>.
           </div>
           <form id="admin-login-form" hidden>
             <label class="field">
-              <span>Username</span>
-              <input id="login-username" name="username" autocomplete="username" required />
+              <span>Email</span>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autocomplete="username"
+                required
+              />
             </label>
             <label class="field">
               <span>Password</span>
@@ -64,8 +72,8 @@
         <aside class="storage-notice" aria-label="Informasi penyimpanan">
           <span class="notice-icon" aria-hidden="true">i</span>
           <p>
-            Mode demo: perubahan disimpan di browser ini saja. Login ini tidak melindungi situs
-            publik; jangan unggah konfigurasi demo ke hosting.
+            Login menggunakan Supabase Auth. Konten dan gambar disimpan di Supabase agar dapat
+            ditampilkan kepada semua pengunjung.
           </p>
         </aside>
 

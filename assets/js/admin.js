@@ -14,10 +14,11 @@ const serviceList = document.querySelector("#service-list");
 const projectList = document.querySelector("#project-list");
 const socialList = document.querySelector("#social-list");
 const profilePreview = document.querySelector("#profile-preview");
-const demoCredentials = window.PORTFOLIO_DEMO_CREDENTIALS;
+const backend = window.PortfolioBackend;
 let profileImage = "";
 let draft;
 let initialLoadError = "";
+let editorReady = false;
 let saveToastTimer;
 let saveToastHideTimer;
 
@@ -56,42 +57,49 @@ function showLogin() {
   logoutButton.hidden = true;
   document.querySelector(".admin-intro h1").innerHTML = "Masuk ke admin<span>.</span>";
   document.querySelector(".admin-intro > p:last-child").textContent =
-    "Login demo untuk mengelola konten portofolio di browser ini.";
+    "Login untuk mengelola konten portofolio.";
 }
 
-function showEditor() {
+async function showEditor(user) {
   loginPanel.hidden = true;
   form.hidden = false;
   statusMessage.hidden = false;
   logoutButton.hidden = false;
   document.querySelector(".admin-intro h1").innerHTML = "Kelola portofolio<span>.</span>";
   document.querySelector(".admin-intro > p:last-child").textContent =
-    `Login sebagai ${demoCredentials.username}. Mode demo: data tersimpan di browser ini.`;
+    `Login sebagai ${user.email}. Konten tersimpan di Supabase.`;
+  editorReady = false;
+  showStatus("Memuat konten dari Supabase…");
   initialLoadError = "";
   try {
-    draft = window.PortfolioStore.load();
+    const remoteData = await backend.loadContent();
+    if (remoteData && Object.keys(remoteData).length > 0) {
+      draft = window.PortfolioStore.normalize(remoteData);
+    } else {
+      try {
+        draft = window.PortfolioStore.load();
+      } catch (error) {
+        initialLoadError = `Cache lokal tidak dapat dimuat: ${error.message}`;
+        draft = window.PortfolioStore.copyDefaults();
+      }
+    }
+    editorReady = true;
   } catch (error) {
-    draft = window.PortfolioStore.copyDefaults();
     initialLoadError = error.message;
+    draft = window.PortfolioStore.copyDefaults();
   }
   render(draft);
   showStatus(
     initialLoadError
-      ? `Data tersimpan bermasalah: ${initialLoadError} Data bawaan dimuat; simpan untuk memperbaikinya.`
-      : "Perubahan belum disimpan",
+      ? `Gagal memuat konten dari Supabase: ${initialLoadError}`
+      : "Konten dimuat. Perubahan belum disimpan.",
     initialLoadError ? "error" : "",
   );
 }
 
-function initializeDemoLogin() {
-  const credentialsAreSet =
-    demoCredentials &&
-    typeof demoCredentials.username === "string" &&
-    typeof demoCredentials.password === "string" &&
-    demoCredentials.username.length > 0 &&
-    demoCredentials.password.length > 0;
-  setupRequired.hidden = Boolean(credentialsAreSet);
-  loginForm.hidden = !credentialsAreSet;
+function initializeSupabaseLogin() {
+  setupRequired.hidden = backend.configured;
+  loginForm.hidden = !backend.configured;
 }
 
 function escapeHTML(value) {
@@ -452,28 +460,44 @@ function updateItemNumbers(list) {
 }
 
 showLogin();
-initializeDemoLogin();
+initializeSupabaseLogin();
 
-loginForm.addEventListener("submit", (event) => {
+loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!demoCredentials) return;
-  const username = loginForm.elements.username.value.trim();
+  if (!backend.configured) return;
+  const email = loginForm.elements.email.value.trim();
   const password = loginForm.elements.password.value;
-  showLoginStatus("Sedang memeriksa login…");
-  if (
-    username.toLowerCase() !== demoCredentials.username.toLowerCase() ||
-    password !== demoCredentials.password
-  ) {
-    showLoginStatus("Username atau password salah.", "error");
-    return;
+  showLoginStatus("Sedang masuk…");
+  try {
+    const user = await backend.auth.signIn(email, password);
+    if (!(await backend.isAdmin(user.id))) {
+      await backend.auth.signOut();
+      showLoginStatus("Akun ini belum diberi akses admin.", "error");
+      return;
+    }
+    loginForm.elements.password.value = "";
+    await showEditor(user);
+  } catch (error) {
+    console.error("Login admin gagal:", error);
+    showLoginStatus(`Login gagal: ${error.message}`, "error");
+    try {
+      await backend.auth.signOut();
+    } catch (signOutError) {
+      console.error("Sesi gagal dibersihkan setelah login gagal:", signOutError);
+    }
+    showLogin();
   }
-  loginForm.elements.password.value = "";
-  showEditor();
 });
 
-logoutButton.addEventListener("click", () => {
-  showLoginStatus("Anda telah keluar.", "success");
-  showLogin();
+logoutButton.addEventListener("click", async () => {
+  try {
+    await backend.auth.signOut();
+    showLoginStatus("Anda telah keluar.", "success");
+    showLogin();
+  } catch (error) {
+    console.error("Logout admin gagal:", error);
+    showStatus(`Gagal keluar: ${error.message}`, "error");
+  }
 });
 
 form.addEventListener("input", markDirty);
@@ -482,11 +506,24 @@ saveToastClose.addEventListener("click", dismissSaveToast);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!editorReady) {
+    showStatus("Konten belum berhasil dimuat dari Supabase. Muat ulang halaman sebelum menyimpan.", "error");
+    return;
+  }
+  showStatus("Menyimpan konten ke Supabase…");
   try {
-    draft = window.PortfolioStore.save(collectData());
+    const result = await backend.saveContent(collectData(), draft);
+    draft = result.content;
+    let cacheWarning = "";
+    try {
+      window.PortfolioStore.save(draft);
+    } catch (cacheError) {
+      cacheWarning = " Konten sudah tersimpan di Supabase, tetapi cache browser gagal diperbarui.";
+      console.error(cacheWarning, cacheError);
+    }
     render(draft);
-    showStatus("Perubahan tersimpan di browser ini.", "success");
-    showSaveToast("Berhasil disimpan! Perubahan portofolio sudah tersimpan di browser ini.");
+    showStatus(`Perubahan tersimpan di Supabase.${result.cleanupWarning}${cacheWarning}`, "success");
+    showSaveToast(`Berhasil disimpan! Perubahan portofolio sudah tersimpan di Supabase.${result.cleanupWarning}${cacheWarning}`);
   } catch (error) {
     console.error("Perubahan tidak dapat disimpan:", error);
     showStatus(`Gagal menyimpan: ${error.message}`, "error");
@@ -666,3 +703,22 @@ document.querySelector("#reset-data").addEventListener("click", () => {
   markDirty();
   showStatus("Konten bawaan dimuat ke formulir. Tekan Simpan perubahan untuk menerapkannya.", "dirty");
 });
+
+async function restoreSession() {
+  if (!backend.configured) return;
+  try {
+    const session = await backend.auth.getSession();
+    if (!session) return;
+    if (!(await backend.isAdmin(session.user.id))) {
+      await backend.auth.signOut();
+      showLoginStatus("Akun ini belum diberi akses admin.", "error");
+      return;
+    }
+    await showEditor(session.user);
+  } catch (error) {
+    console.error("Sesi admin gagal dipulihkan:", error);
+    showLoginStatus(`Sesi admin gagal dipulihkan: ${error.message}`, "error");
+  }
+}
+
+restoreSession();
