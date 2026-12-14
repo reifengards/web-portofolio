@@ -9,6 +9,7 @@ const loginStatus = document.querySelector("#login-status");
 const setupRequired = document.querySelector("#backend-setup-required");
 const logoutButton = document.querySelector("#logout-button");
 const experienceList = document.querySelector("#experience-list");
+const educationList = document.querySelector("#education-list");
 const heroPhraseList = document.querySelector("#hero-phrase-list");
 const serviceList = document.querySelector("#service-list");
 const projectList = document.querySelector("#project-list");
@@ -195,6 +196,35 @@ function renderExperiences(experiences) {
     .join("");
 }
 
+function renderEducations(educations) {
+  if (educations.length === 0) {
+    educationList.innerHTML = '<p class="empty-list">Belum ada riwayat pendidikan. Gunakan tombol tambah untuk mengisi.</p>';
+    return;
+  }
+
+  educationList.innerHTML = educations
+    .map(
+      (item, index) => `
+        <article class="repeat-item" data-education>
+          <div class="repeat-item-header">
+            <strong>PENDIDIKAN ${(index + 1).toString().padStart(2, "0")}</strong>
+            <div class="repeat-item-actions">
+              <button class="button button-secondary" type="button" data-move="up" aria-label="Pindahkan pendidikan ke atas">↑</button>
+              <button class="button button-secondary" type="button" data-move="down" aria-label="Pindahkan pendidikan ke bawah">↓</button>
+              <button class="button button-danger" type="button" data-remove="education">Hapus</button>
+            </div>
+          </div>
+          <div class="repeat-fields">
+            ${textField("Institusi / sekolah / kampus", "institution", item.institution, { required: true, maxlength: 120 })}
+            ${textField("Jurusan / gelar", "degree", item.degree || "", { maxlength: 120 })}
+            ${textField("Tahun / periode", "period", item.period || "", { maxlength: 60 })}
+            ${textField("Deskripsi singkat (opsional)", "description", item.description || "", { multiline: true, className: "field-description", maxlength: 500 })}
+          </div>
+        </article>`,
+    )
+    .join("");
+}
+
 function renderProjects(projects) {
   if (projects.length === 0) {
     projectList.innerHTML = '<p class="empty-list">Belum ada proyek. Tambahkan proyek pertama Anda.</p>';
@@ -323,6 +353,7 @@ function render(data) {
   renderProfile(data);
   renderHeroPhrases(data.heroPhrases || []);
   renderExperiences(data.experiences);
+  renderEducations(data.educations || []);
   renderServices(data.services || []);
   renderProjects(data.projects);
   renderSocials(data.socials || []);
@@ -346,6 +377,12 @@ function readFormData() {
     profileImageAlt: form.elements.profileImageAlt.value.trim(),
     experiences: [...experienceList.querySelectorAll("[data-experience]")].map((item) => ({
       title: item.querySelector('[data-field="title"]').value.trim(),
+      description: item.querySelector('[data-field="description"]').value.trim(),
+    })),
+    educations: [...educationList.querySelectorAll("[data-education]")].map((item) => ({
+      institution: item.querySelector('[data-field="institution"]').value.trim(),
+      degree: item.querySelector('[data-field="degree"]').value.trim(),
+      period: item.querySelector('[data-field="period"]').value.trim(),
       description: item.querySelector('[data-field="description"]').value.trim(),
     })),
     services: [...serviceList.querySelectorAll("[data-service]")].map((item) => ({
@@ -434,7 +471,7 @@ async function compressImage(file) {
 }
 
 function moveItem(button) {
-  const item = button.closest("[data-experience], [data-project]");
+  const item = button.closest("[data-experience], [data-education], [data-project]");
   const list = item.parentElement;
   if (button.dataset.move === "up" && item.previousElementSibling) {
     list.insertBefore(item, item.previousElementSibling);
@@ -449,6 +486,7 @@ function updateItemNumbers(list) {
   const labels = {
     "hero-phrase-list": "JUDUL",
     "experience-list": "PENGALAMAN",
+    "education-list": "PENDIDIKAN",
     "service-list": "LAYANAN",
     "project-list": "PROYEK",
     "social-list": "SOSIAL MEDIA",
@@ -556,6 +594,19 @@ document.querySelector("#add-experience").addEventListener("click", () => {
   experienceList.querySelector("[data-experience]:last-child [data-field='title']").focus();
 });
 
+document.querySelector("#add-education").addEventListener("click", () => {
+  const current = [...educationList.querySelectorAll("[data-education]")].length;
+  if (current >= 12) {
+    showStatus("Maksimal 12 riwayat pendidikan.", "error");
+    return;
+  }
+  const items = readFormData().educations;
+  items.push({ institution: "", degree: "", period: "", description: "" });
+  renderEducations(items);
+  markDirty();
+  educationList.querySelector("[data-education]:last-child [data-field='institution']").focus();
+});
+
 document.querySelector("#add-service").addEventListener("click", () => {
   const current = [...serviceList.querySelectorAll("[data-service]")].length;
   if (current >= 6) {
@@ -599,7 +650,7 @@ form.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
-  if (["hero-phrase", "experience", "service", "project", "social"].includes(button.dataset.remove)) {
+  if (["hero-phrase", "experience", "education", "service", "project", "social"].includes(button.dataset.remove)) {
     const item = button.closest(".repeat-item");
     const list = item.parentElement;
     item.remove();

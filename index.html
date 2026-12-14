@@ -109,9 +109,55 @@
           </div>
 
           <div class="experience-copy">
-            <p class="eyebrow">PERJALANAN</p>
-            <h3>DUA DUNIA.<br />SATU POLA PIKIR.</h3>
-            <div class="experience-list" data-experiences></div>
+            <div class="journey-header">
+              <div>
+                <p class="eyebrow">PERJALANAN &amp; PENDIDIKAN</p>
+                <h3>DUA DUNIA.<br />SATU POLA PIKIR.</h3>
+              </div>
+              <div class="journey-tabs" role="tablist" aria-label="Kategori riwayat">
+                <button
+                  class="journey-tab is-active"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="panel-experiences"
+                  id="tab-experiences"
+                  data-journey-tab="experiences"
+                >
+                  PERJALANAN
+                </button>
+                <button
+                  class="journey-tab"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="panel-educations"
+                  id="tab-educations"
+                  data-journey-tab="educations"
+                >
+                  PENDIDIKAN
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="experience-list journey-panel is-active"
+              id="panel-experiences"
+              role="tabpanel"
+              aria-labelledby="tab-experiences"
+              data-experiences
+              data-journey-panel="experiences"
+            ></div>
+
+            <div
+              class="experience-list journey-panel"
+              id="panel-educations"
+              role="tabpanel"
+              aria-labelledby="tab-educations"
+              data-educations
+              data-journey-panel="educations"
+              hidden
+            ></div>
           </div>
         </div>
 

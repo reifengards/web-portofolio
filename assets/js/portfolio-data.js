@@ -33,6 +33,14 @@
         description: "Call of Duty: Mobile — pengalaman di dunia kompetitif esports.",
       },
     ],
+    educations: [
+      {
+        institution: "Universitas / Sekolah",
+        degree: "Jurusan / Program Studi",
+        period: "2021 — 2025",
+        description: "Tambahkan ringkasan fokus studi atau pencapaian akademik di halaman admin.",
+      },
+    ],
     services: [
       {
         tag: "WEB DEVELOPMENT",
@@ -99,6 +107,9 @@
     if (!Array.isArray(data.experiences) || data.experiences.length > 12) {
       throw new Error("Data pengalaman tidak valid (maksimal 12).");
     }
+    if (!Array.isArray(data.educations) || data.educations.length > 12) {
+      throw new Error("Data pendidikan tidak valid (maksimal 12).");
+    }
     if (!Array.isArray(data.services) || data.services.length > 6) {
       throw new Error("Data layanan tidak valid (maksimal 6).");
     }
@@ -150,6 +161,28 @@
         throw new Error("Salah satu data pengalaman tidak valid.");
       }
       return { title: item.title, description: item.description };
+    });
+
+    data.educations = data.educations.map((item) => {
+      if (
+        !item ||
+        typeof item.institution !== "string" ||
+        typeof (item.degree || "") !== "string" ||
+        typeof (item.period || "") !== "string" ||
+        typeof (item.description || "") !== "string" ||
+        item.institution.length > 120 ||
+        (item.degree || "").length > 120 ||
+        (item.period || "").length > 60 ||
+        (item.description || "").length > 500
+      ) {
+        throw new Error("Salah satu data pendidikan tidak valid.");
+      }
+      return {
+        institution: item.institution,
+        degree: item.degree || "",
+        period: item.period || "",
+        description: item.description || "",
+      };
     });
 
     data.services = data.services.map((item) => {

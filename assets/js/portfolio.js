@@ -160,6 +160,46 @@ function addExperienceItem(item, index) {
   return article;
 }
 
+function addEducationItem(item, index) {
+  const article = document.createElement("article");
+  article.className = "experience-item education-item";
+
+  const number = document.createElement("span");
+  number.className = "experience-index";
+  number.textContent = String(index + 1).padStart(2, "0");
+
+  const content = document.createElement("div");
+  const institution = document.createElement("h4");
+  institution.textContent = item.institution;
+  content.append(institution);
+
+  if (item.degree || item.period) {
+    const meta = document.createElement("div");
+    meta.className = "education-meta";
+    if (item.degree) {
+      const degree = document.createElement("span");
+      degree.textContent = item.degree;
+      meta.append(degree);
+    }
+    if (item.period) {
+      const period = document.createElement("span");
+      period.className = "education-period";
+      period.textContent = item.period;
+      meta.append(period);
+    }
+    content.append(meta);
+  }
+
+  if (item.description) {
+    const description = document.createElement("p");
+    description.textContent = item.description;
+    content.append(description);
+  }
+
+  article.append(number, content);
+  return article;
+}
+
 function projectLink(project, email) {
   const value = project.url.trim();
   if (value) {
@@ -387,6 +427,18 @@ function renderPortfolio(data) {
     empty.className = "empty-content";
     empty.textContent = "Informasi pengalaman belum ditambahkan.";
     experienceList.append(empty);
+  }
+
+  const educationList = document.querySelector("[data-educations]");
+  if (educationList) {
+    const educations = Array.isArray(data.educations) ? data.educations : [];
+    educationList.replaceChildren(...educations.map(addEducationItem));
+    if (educations.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-content";
+      empty.textContent = "Riwayat pendidikan belum ditambahkan.";
+      educationList.append(empty);
+    }
   }
 
   const serviceGrid = document.querySelector("[data-services]");
@@ -826,9 +878,48 @@ function setupHeroTyping(customPhrases) {
   heroTypingTimer = window.setTimeout(tick, 1700);
 }
 
+function setupJourneyTabs() {
+  const tabs = [...document.querySelectorAll("[data-journey-tab]")];
+  const panels = [...document.querySelectorAll("[data-journey-panel]")];
+  if (tabs.length === 0 || panels.length === 0) return;
+
+  const activateTab = (targetKey) => {
+    tabs.forEach((tab) => {
+      const isSelected = tab.dataset.journeyTab === targetKey;
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+      tab.tabIndex = isSelected ? 0 : -1;
+    });
+
+    panels.forEach((panel) => {
+      const isSelected = panel.dataset.journeyPanel === targetKey;
+      panel.hidden = !isSelected;
+      panel.classList.toggle("is-active", isSelected);
+      if (isSelected) {
+        panel.querySelectorAll(".reveal-item").forEach((el) => {
+          el.classList.add("is-visible");
+        });
+      }
+    });
+  };
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activateTab(tab.dataset.journeyTab));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      const nextIndex = event.key === "ArrowRight" ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
+      const nextTab = tabs[nextIndex];
+      activateTab(nextTab.dataset.journeyTab);
+      nextTab.focus();
+    });
+  });
+}
+
 setupHeroTyping(currentPortfolioData?.heroPhrases);
 setupToolsMarquee();
 setupScrollReveals();
+setupJourneyTabs();
 setupScrollProgressAndNav();
 setupPointerInteractions();
 setupCopyEmail();
