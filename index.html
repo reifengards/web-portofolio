@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Portofolio Reifan Ardissa Rachmanto, Frontend Developer dan mantan pro player Call of Duty: Mobile."
+      content="Portofolio Reifan Ardissa Rachmanto, Fullstack Developer dan UI/UX Designer."
     />
     <meta name="theme-color" content="#10120f" />
     <title>Reifan Ardissa — Portofolio</title>
@@ -45,6 +45,7 @@
 
           <nav class="site-nav" id="site-nav" aria-label="Navigasi utama">
             <a href="#tentang">TENTANG</a>
+            <a href="#pendidikan">PENDIDIKAN</a>
             <a href="#layanan">LAYANAN</a>
             <a href="#karya">KARYA</a>
             <a href="#kontak">KONTAK <span aria-hidden="true">↗</span></a>
@@ -109,60 +110,58 @@
           </div>
 
           <div class="experience-copy">
-            <div class="journey-header">
-              <div>
-                <p class="eyebrow">PERJALANAN &amp; PENDIDIKAN</p>
-                <h3>DUA DUNIA.<br />SATU POLA PIKIR.</h3>
-              </div>
-              <div class="journey-tabs" role="tablist" aria-label="Kategori riwayat">
-                <button
-                  class="journey-tab is-active"
-                  type="button"
-                  role="tab"
-                  aria-selected="true"
-                  aria-controls="panel-experiences"
-                  id="tab-experiences"
-                  data-journey-tab="experiences"
-                >
-                  PERJALANAN
-                </button>
-                <button
-                  class="journey-tab"
-                  type="button"
-                  role="tab"
-                  aria-selected="false"
-                  aria-controls="panel-educations"
-                  id="tab-educations"
-                  data-journey-tab="educations"
-                >
-                  PENDIDIKAN
-                </button>
-              </div>
-            </div>
-
-            <div
-              class="experience-list journey-panel is-active"
-              id="panel-experiences"
-              role="tabpanel"
-              aria-labelledby="tab-experiences"
-              data-experiences
-              data-journey-panel="experiences"
-            ></div>
-
-            <div
-              class="experience-list journey-panel"
-              id="panel-educations"
-              role="tabpanel"
-              aria-labelledby="tab-educations"
-              data-educations
-              data-journey-panel="educations"
-              hidden
-            ></div>
+            <p class="eyebrow">PERJALANAN</p>
+            <h3>DUA DUNIA.<br />SATU POLA PIKIR.</h3>
+            <div class="experience-list" data-experiences></div>
           </div>
         </div>
 
         <div class="panel-bottom-strip">
           <span>DISIPLIN <span class="strip-cross">✳</span> KREATIVITAS <span class="strip-cross">✳</span> KOLABORASI</span>
+          <a href="#pendidikan">PENDIDIKAN &amp; SERTIFIKAT <span aria-hidden="true">↘</span></a>
+        </div>
+      </section>
+
+      <section class="portfolio-panel credentials-panel" id="pendidikan">
+        <div class="panel-header panel-header-static">
+          <span class="brand">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 8.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18v-8A1.5 1.5 0 0 1 4 8.5Z" />
+              <path d="M8 8.5 9.5 5h5L16 8.5M2.5 13h7l1.5 2h2l1.5-2h7M7 11h.01M17 11h.01" />
+            </svg>
+            <span>REIFAN <span class="brand-accent">/</span> PENDIDIKAN &amp; SERTIFIKAT</span>
+          </span>
+          <a class="panel-top-link" href="#layanan">LAYANAN <span aria-hidden="true">↘</span></a>
+        </div>
+
+        <div class="credentials-heading">
+          <div>
+            <p class="eyebrow">02 <span class="eyebrow-slash">/</span> KREDENSIAL</p>
+            <h2>PENDIDIKAN &amp;<br />SERTIFIKAT<span class="accent-text">.</span></h2>
+          </div>
+          <p>Riwayat akademik<br />&amp; sertifikasi</p>
+        </div>
+
+        <div class="credentials-grid">
+          <div class="credentials-column">
+            <div class="credentials-col-head">
+              <p class="eyebrow">JENJANG PENDIDIKAN</p>
+              <h3>RIWAYAT AKADEMIK</h3>
+            </div>
+            <div class="experience-list credentials-list" data-educations></div>
+          </div>
+
+          <div class="credentials-column">
+            <div class="credentials-col-head">
+              <p class="eyebrow">SERTIFIKAT &amp; LISENSI</p>
+              <h3>SERTIFIKASI</h3>
+            </div>
+            <div class="experience-list credentials-list" data-certificates></div>
+          </div>
+        </div>
+
+        <div class="panel-bottom-strip">
+          <span>BELAJAR BERKELANJUTAN <span class="strip-cross">✳</span> KOMPETENSI TERUJI</span>
           <a href="#layanan">LANJUT KE LAYANAN <span aria-hidden="true">↘</span></a>
         </div>
       </section>
@@ -181,7 +180,7 @@
 
         <div class="services-heading">
           <div>
-            <p class="eyebrow">02 <span class="eyebrow-slash">/</span> LAYANAN</p>
+            <p class="eyebrow">03 <span class="eyebrow-slash">/</span> LAYANAN</p>
             <h2>YANG BISA<br />SAYA BANTU<span class="accent-text">.</span></h2>
           </div>
           <p>Solusi frontend modern<br />&amp; kolaborasi proyek</p>
@@ -253,7 +252,7 @@
 
         <div class="work-tools" aria-label="Tools dan teknologi yang digunakan">
           <div class="work-tools-header">
-            <p class="eyebrow">03 <span class="eyebrow-slash">/</span> TOOLS &amp; STACK</p>
+            <p class="eyebrow">04 <span class="eyebrow-slash">/</span> TOOLS &amp; STACK</p>
             <span>TEKNOLOGI YANG SAYA GUNAKAN</span>
           </div>
           <div class="work-tools-marquee">

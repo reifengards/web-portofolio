@@ -2540,6 +2540,118 @@ button {
 }
 
 /* ==========================================================================
+   Credentials Section (#pendidikan — Pendidikan & Sertifikat)
+   ========================================================================== */
+
+.credentials-panel {
+  justify-content: space-between;
+  padding-bottom: 19px;
+}
+
+.credentials-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 5.2% 24px;
+}
+
+.credentials-heading .eyebrow {
+  margin-bottom: 12px;
+}
+
+.credentials-heading h2 {
+  margin: 0;
+  font-size: clamp(36px, 4.8vw, 55px);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 0.91;
+}
+
+.credentials-heading > p {
+  margin: 0 0 3px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: right;
+}
+
+.credentials-grid {
+  display: grid;
+  width: min(100%, 1060px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-self: center;
+  padding: 0 5.2%;
+}
+
+.credentials-column {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(211, 250, 103, 0.08), transparent 45%),
+    linear-gradient(155deg, rgba(32, 35, 30, 0.9), rgba(20, 23, 19, 0.92));
+}
+
+.credentials-col-head {
+  margin-bottom: 14px;
+}
+
+.credentials-col-head .eyebrow {
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+
+.credentials-col-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.credentials-list .experience-item:last-child {
+  padding-bottom: 0;
+}
+
+.certificate-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.certificate-link:hover {
+  opacity: 0.85;
+  transform: translateX(2px);
+}
+
+@media (max-width: 900px) {
+  .credentials-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .credentials-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .credentials-heading > p {
+    text-align: left;
+  }
+}
+
+/* ==========================================================================
    Services Section (#layanan) & Contact Social Links
    ========================================================================== */
 
@@ -3012,4 +3124,26 @@ button {
   .contact-card-socials-block .contact-socials {
     grid-template-columns: 1fr;
   }
+}
+
+.certificate-thumb-link {
+  display: inline-block;
+  margin-top: 10px;
+  margin-right: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.certificate-thumb-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.certificate-thumb {
+  display: block;
+  width: 140px;
+  height: 92px;
+  object-fit: cover;
 }

@@ -160,6 +160,102 @@ function addExperienceItem(item, index) {
   return article;
 }
 
+function addCertificateItem(item, index) {
+  const article = document.createElement("article");
+  article.className = "experience-item certificate-item";
+
+  const number = document.createElement("span");
+  number.className = "experience-index";
+  number.textContent = String(index + 1).padStart(2, "0");
+
+  const content = document.createElement("div");
+  const title = document.createElement("h4");
+  title.textContent = item.title;
+  content.append(title);
+
+  if (item.issuer || item.year) {
+    const meta = document.createElement("div");
+    meta.className = "education-meta";
+    if (item.issuer) {
+      const issuer = document.createElement("span");
+      issuer.textContent = item.issuer;
+      meta.append(issuer);
+    }
+    if (item.year) {
+      const year = document.createElement("span");
+      year.className = "education-period";
+      year.textContent = item.year;
+      meta.append(year);
+    }
+    content.append(meta);
+  }
+
+  if (item.description) {
+    const description = document.createElement("p");
+    description.textContent = item.description;
+    content.append(description);
+  }
+
+  const certFile = (item.file || "").trim();
+  if (certFile) {
+    const isPdf = /^data:application\/pdf/i.test(certFile) || /\.pdf(?:$|\?)/i.test(certFile);
+    const isDataUrl = /^data:/i.test(certFile);
+
+    if (isPdf) {
+      const pdfLink = document.createElement("a");
+      pdfLink.className = "certificate-link";
+      pdfLink.href = certFile;
+      if (isDataUrl) {
+        pdfLink.download = item.fileName || "sertifikat.pdf";
+      } else {
+        pdfLink.target = "_blank";
+        pdfLink.rel = "noopener noreferrer";
+      }
+      pdfLink.innerHTML = 'LIHAT SERTIFIKAT (PDF) <span aria-hidden="true">↗</span>';
+      content.append(pdfLink);
+    } else {
+      const thumbLink = document.createElement("a");
+      thumbLink.className = "certificate-thumb-link";
+      thumbLink.href = certFile;
+      if (isDataUrl) {
+        thumbLink.download = item.fileName || "sertifikat.webp";
+      } else {
+        thumbLink.target = "_blank";
+        thumbLink.rel = "noopener noreferrer";
+      }
+      const thumb = document.createElement("img");
+      thumb.className = "certificate-thumb";
+      thumb.src = certFile;
+      thumb.alt = `Sertifikat ${item.title}`;
+      thumb.loading = "lazy";
+      thumbLink.append(thumb);
+      content.append(thumbLink);
+    }
+  }
+
+  const rawUrl = (item.credentialUrl || "").trim();
+  if (rawUrl) {
+    const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    try {
+      const parsed = new URL(normalized);
+      if (["http:", "https:"].includes(parsed.protocol)) {
+        const link = document.createElement("a");
+        link.className = "certificate-link";
+        link.href = parsed.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.innerHTML = 'LIHAT KREDENSIAL <span aria-hidden="true">↗</span>';
+        content.append(link);
+      }
+    } catch {
+      // Abaikan URL yang tidak valid
+    }
+  }
+
+  article.append(number, content);
+  return article;
+}
+
 function addEducationItem(item, index) {
   const article = document.createElement("article");
   article.className = "experience-item education-item";
@@ -194,6 +290,102 @@ function addEducationItem(item, index) {
     const description = document.createElement("p");
     description.textContent = item.description;
     content.append(description);
+  }
+
+  article.append(number, content);
+  return article;
+}
+
+function addCertificateItem(item, index) {
+  const article = document.createElement("article");
+  article.className = "experience-item certificate-item";
+
+  const number = document.createElement("span");
+  number.className = "experience-index";
+  number.textContent = String(index + 1).padStart(2, "0");
+
+  const content = document.createElement("div");
+  const title = document.createElement("h4");
+  title.textContent = item.title;
+  content.append(title);
+
+  if (item.issuer || item.year) {
+    const meta = document.createElement("div");
+    meta.className = "education-meta";
+    if (item.issuer) {
+      const issuer = document.createElement("span");
+      issuer.textContent = item.issuer;
+      meta.append(issuer);
+    }
+    if (item.year) {
+      const year = document.createElement("span");
+      year.className = "education-period";
+      year.textContent = item.year;
+      meta.append(year);
+    }
+    content.append(meta);
+  }
+
+  if (item.description) {
+    const description = document.createElement("p");
+    description.textContent = item.description;
+    content.append(description);
+  }
+
+  const certFile = (item.file || "").trim();
+  if (certFile) {
+    const isPdf = /^data:application\/pdf/i.test(certFile) || /\.pdf(?:$|\?)/i.test(certFile);
+    const isDataUrl = /^data:/i.test(certFile);
+
+    if (isPdf) {
+      const pdfLink = document.createElement("a");
+      pdfLink.className = "certificate-link";
+      pdfLink.href = certFile;
+      if (isDataUrl) {
+        pdfLink.download = item.fileName || "sertifikat.pdf";
+      } else {
+        pdfLink.target = "_blank";
+        pdfLink.rel = "noopener noreferrer";
+      }
+      pdfLink.innerHTML = 'LIHAT SERTIFIKAT (PDF) <span aria-hidden="true">↗</span>';
+      content.append(pdfLink);
+    } else {
+      const thumbLink = document.createElement("a");
+      thumbLink.className = "certificate-thumb-link";
+      thumbLink.href = certFile;
+      if (isDataUrl) {
+        thumbLink.download = item.fileName || "sertifikat.webp";
+      } else {
+        thumbLink.target = "_blank";
+        thumbLink.rel = "noopener noreferrer";
+      }
+      const thumb = document.createElement("img");
+      thumb.className = "certificate-thumb";
+      thumb.src = certFile;
+      thumb.alt = `Sertifikat ${item.title}`;
+      thumb.loading = "lazy";
+      thumbLink.append(thumb);
+      content.append(thumbLink);
+    }
+  }
+
+  const rawUrl = (item.credentialUrl || "").trim();
+  if (rawUrl) {
+    const normalized = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    try {
+      const parsed = new URL(normalized);
+      if (["http:", "https:"].includes(parsed.protocol)) {
+        const link = document.createElement("a");
+        link.className = "certificate-link";
+        link.href = parsed.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.innerHTML = 'LIHAT KREDENSIAL <span aria-hidden="true">↗</span>';
+        content.append(link);
+      }
+    } catch {
+      // Abaikan URL yang tidak valid
+    }
   }
 
   article.append(number, content);
@@ -441,6 +633,18 @@ function renderPortfolio(data) {
     }
   }
 
+  const certificateList = document.querySelector("[data-certificates]");
+  if (certificateList) {
+    const certificates = Array.isArray(data.certificates) ? data.certificates : [];
+    certificateList.replaceChildren(...certificates.map(addCertificateItem));
+    if (certificates.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "empty-content";
+      empty.textContent = "Sertifikat belum ditambahkan.";
+      certificateList.append(empty);
+    }
+  }
+
   const serviceGrid = document.querySelector("[data-services]");
   if (serviceGrid) {
     const services = Array.isArray(data.services) ? data.services : [];
@@ -557,7 +761,7 @@ loadPortfolioFromSupabase();
 
 function setupScrollReveals() {
   const staticTargets = document.querySelectorAll(
-    ".about-copy, .profile-art, .experience-copy, .services-heading, .work-heading, .work-filters, .work-tools-header, .work-tools-marquee, .contact-editorial, .contact-card",
+    ".about-copy, .profile-art, .experience-copy, .credentials-heading, .credentials-column, .services-heading, .work-heading, .work-filters, .work-tools-header, .work-tools-marquee, .contact-editorial, .contact-card",
   );
   const staggeredGroups = [
     document.querySelectorAll(".experience-item"),
@@ -878,48 +1082,9 @@ function setupHeroTyping(customPhrases) {
   heroTypingTimer = window.setTimeout(tick, 1700);
 }
 
-function setupJourneyTabs() {
-  const tabs = [...document.querySelectorAll("[data-journey-tab]")];
-  const panels = [...document.querySelectorAll("[data-journey-panel]")];
-  if (tabs.length === 0 || panels.length === 0) return;
-
-  const activateTab = (targetKey) => {
-    tabs.forEach((tab) => {
-      const isSelected = tab.dataset.journeyTab === targetKey;
-      tab.classList.toggle("is-active", isSelected);
-      tab.setAttribute("aria-selected", String(isSelected));
-      tab.tabIndex = isSelected ? 0 : -1;
-    });
-
-    panels.forEach((panel) => {
-      const isSelected = panel.dataset.journeyPanel === targetKey;
-      panel.hidden = !isSelected;
-      panel.classList.toggle("is-active", isSelected);
-      if (isSelected) {
-        panel.querySelectorAll(".reveal-item").forEach((el) => {
-          el.classList.add("is-visible");
-        });
-      }
-    });
-  };
-
-  tabs.forEach((tab, index) => {
-    tab.addEventListener("click", () => activateTab(tab.dataset.journeyTab));
-    tab.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-      event.preventDefault();
-      const nextIndex = event.key === "ArrowRight" ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
-      const nextTab = tabs[nextIndex];
-      activateTab(nextTab.dataset.journeyTab);
-      nextTab.focus();
-    });
-  });
-}
-
 setupHeroTyping(currentPortfolioData?.heroPhrases);
 setupToolsMarquee();
 setupScrollReveals();
-setupJourneyTabs();
 setupScrollProgressAndNav();
 setupPointerInteractions();
 setupCopyEmail();

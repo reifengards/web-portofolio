@@ -41,6 +41,17 @@
         description: "Tambahkan ringkasan fokus studi atau pencapaian akademik di halaman admin.",
       },
     ],
+    certificates: [
+      {
+        title: "Dasar Pemrograman Web",
+        issuer: "Lembaga / Platform Pelatihan",
+        year: "2024",
+        credentialUrl: "",
+        file: "",
+        fileName: "",
+        description: "Tambahkan sertifikat, lisensi, atau pencapaian pelatihan Anda di halaman admin.",
+      },
+    ],
     services: [
       {
         tag: "WEB DEVELOPMENT",
@@ -109,6 +120,9 @@
     }
     if (!Array.isArray(data.educations) || data.educations.length > 12) {
       throw new Error("Data pendidikan tidak valid (maksimal 12).");
+    }
+    if (!Array.isArray(data.certificates) || data.certificates.length > 20) {
+      throw new Error("Data sertifikat tidak valid (maksimal 20).");
     }
     if (!Array.isArray(data.services) || data.services.length > 6) {
       throw new Error("Data layanan tidak valid (maksimal 6).");
@@ -181,6 +195,46 @@
         institution: item.institution,
         degree: item.degree || "",
         period: item.period || "",
+        description: item.description || "",
+      };
+    });
+
+    data.certificates = data.certificates.map((item) => {
+      if (
+        !item ||
+        typeof item.title !== "string" ||
+        typeof (item.issuer || "") !== "string" ||
+        typeof (item.year || "") !== "string" ||
+        typeof (item.credentialUrl || "") !== "string" ||
+        typeof (item.file || "") !== "string" ||
+        typeof (item.fileName || "") !== "string" ||
+        typeof (item.description || "") !== "string" ||
+        item.title.length > 120 ||
+        (item.issuer || "").length > 120 ||
+        (item.year || "").length > 60 ||
+        (item.credentialUrl || "").length > 500 ||
+        (item.file || "").length > 4000000 ||
+        (item.fileName || "").length > 160 ||
+        (item.description || "").length > 500
+      ) {
+        throw new Error("Salah satu data sertifikat tidak valid.");
+      }
+      const certFile = item.file || "";
+      if (
+        certFile &&
+        !/^data:image\/(?:jpeg|png|webp);base64,/i.test(certFile) &&
+        !/^data:application\/pdf;base64,/i.test(certFile) &&
+        !isHttpsUrl(certFile)
+      ) {
+        throw new Error("Format file sertifikat tidak didukung (gunakan .pdf, .jpg, .png, atau .webp).");
+      }
+      return {
+        title: item.title,
+        issuer: item.issuer || "",
+        year: item.year || "",
+        credentialUrl: item.credentialUrl || "",
+        file: certFile,
+        fileName: item.fileName || "",
         description: item.description || "",
       };
     });

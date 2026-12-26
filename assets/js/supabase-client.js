@@ -27,6 +27,7 @@
     const images = [
       data.profileImage,
       ...(Array.isArray(data.projects) ? data.projects.map((project) => project.image) : []),
+      ...(Array.isArray(data.certificates) ? data.certificates.map((cert) => cert.file) : []),
     ];
     const prefix = `${config.url}/storage/v1/object/public/${bucketName}/`;
     return images
@@ -37,12 +38,14 @@
   async function uploadImage(dataUrl, folder) {
     const activeClient = requireClient();
     const blob = await fetch(dataUrl).then((response) => response.blob());
-    const path = `${folder}/${crypto.randomUUID()}.webp`;
+    const isPdf = blob.type === "application/pdf" || dataUrl.startsWith("data:application/pdf");
+    const ext = isPdf ? "pdf" : "webp";
+    const path = `${folder}/${crypto.randomUUID()}.${ext}`;
     const { error } = await activeClient.storage
       .from(bucketName)
       .upload(path, blob, {
         cacheControl: "3600",
-        contentType: blob.type || "image/webp",
+        contentType: isPdf ? "application/pdf" : blob.type || "image/webp",
         upsert: false,
       });
     if (error) throw error;
@@ -66,6 +69,14 @@
         if (project.image.startsWith("data:image/")) {
           const uploaded = await uploadImage(project.image, "projects");
           project.image = uploaded.url;
+          uploadedPaths.push(uploaded.path);
+        }
+      }
+
+      for (const cert of content.certificates) {
+        if (cert.file.startsWith("data:image/") || cert.file.startsWith("data:application/pdf")) {
+          const uploaded = await uploadImage(cert.file, "certificates");
+          cert.file = uploaded.url;
           uploadedPaths.push(uploaded.path);
         }
       }

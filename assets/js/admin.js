@@ -10,6 +10,7 @@ const setupRequired = document.querySelector("#backend-setup-required");
 const logoutButton = document.querySelector("#logout-button");
 const experienceList = document.querySelector("#experience-list");
 const educationList = document.querySelector("#education-list");
+const certificateList = document.querySelector("#certificate-list");
 const heroPhraseList = document.querySelector("#hero-phrase-list");
 const serviceList = document.querySelector("#service-list");
 const projectList = document.querySelector("#project-list");
@@ -225,6 +226,69 @@ function renderEducations(educations) {
     .join("");
 }
 
+function isPdfFile(value) {
+  return /^data:application\/pdf/i.test(value || "") || /\.pdf(?:$|\?)/i.test(value || "");
+}
+
+function readPdfAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    if (file.size > 3 * 1024 * 1024) {
+      reject(new Error("Ukuran file PDF maksimal 3 MB."));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("File PDF tidak dapat dibaca."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderCertificates(certificates) {
+  if (certificates.length === 0) {
+    certificateList.innerHTML = '<p class="empty-list">Belum ada sertifikat. Gunakan tombol tambah untuk mengisi.</p>';
+    return;
+  }
+
+  certificateList.innerHTML = certificates
+    .map((item, index) => {
+      const fileValue = item.file || "";
+      const fileName = item.fileName || "sertifikat.pdf";
+      const isPdf = Boolean(fileValue) && isPdfFile(fileValue);
+      const isImg = Boolean(fileValue) && !isPdf;
+      return `
+        <article class="repeat-item" data-certificate data-file="${escapeHTML(fileValue)}" data-file-name="${escapeHTML(item.fileName || "")}">
+          <div class="repeat-item-header">
+            <strong>SERTIFIKAT ${(index + 1).toString().padStart(2, "0")}</strong>
+            <div class="repeat-item-actions">
+              <button class="button button-secondary" type="button" data-move="up" aria-label="Pindahkan sertifikat ke atas">↑</button>
+              <button class="button button-secondary" type="button" data-move="down" aria-label="Pindahkan sertifikat ke bawah">↓</button>
+              <button class="button button-danger" type="button" data-remove="certificate">Hapus</button>
+            </div>
+          </div>
+          <div class="repeat-fields">
+            ${textField("Nama sertifikat / lisensi", "title", item.title, { required: true, maxlength: 120 })}
+            ${textField("Penerbit / penyelenggara", "issuer", item.issuer || "", { maxlength: 120 })}
+            ${textField("Tahun / periode", "year", item.year || "", { maxlength: 60 })}
+            ${textField("Tautan kredensial (opsional)", "credentialUrl", item.credentialUrl || "", { className: "field-link", maxlength: 500 })}
+            ${textField("Deskripsi singkat (opsional)", "description", item.description || "", { multiline: true, className: "field-description", maxlength: 500 })}
+            <div class="field field-image">
+              <span>File sertifikat (.pdf / .jpg / .png)</span>
+              <div class="repeat-image-row">
+                <img class="repeat-image-preview" alt="Pratinjau sertifikat" ${isImg ? `src="${escapeHTML(fileValue)}"` : "hidden"} />
+                <span class="certificate-file-badge" ${isPdf ? "" : "hidden"}>PDF: ${escapeHTML(fileName)}</span>
+                <label class="button button-secondary file-button">
+                  Pilih file
+                  <input type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" data-certificate-file />
+                </label>
+                <button class="button button-quiet" type="button" data-remove-certificate-file>Hapus file</button>
+              </div>
+            </div>
+          </div>
+        </article>`;
+    })
+    .join("");
+}
+
 function renderProjects(projects) {
   if (projects.length === 0) {
     projectList.innerHTML = '<p class="empty-list">Belum ada proyek. Tambahkan proyek pertama Anda.</p>';
@@ -354,6 +418,7 @@ function render(data) {
   renderHeroPhrases(data.heroPhrases || []);
   renderExperiences(data.experiences);
   renderEducations(data.educations || []);
+  renderCertificates(data.certificates || []);
   renderServices(data.services || []);
   renderProjects(data.projects);
   renderSocials(data.socials || []);
@@ -383,6 +448,15 @@ function readFormData() {
       institution: item.querySelector('[data-field="institution"]').value.trim(),
       degree: item.querySelector('[data-field="degree"]').value.trim(),
       period: item.querySelector('[data-field="period"]').value.trim(),
+      description: item.querySelector('[data-field="description"]').value.trim(),
+    })),
+    certificates: [...certificateList.querySelectorAll("[data-certificate]")].map((item) => ({
+      title: item.querySelector('[data-field="title"]').value.trim(),
+      issuer: item.querySelector('[data-field="issuer"]').value.trim(),
+      year: item.querySelector('[data-field="year"]').value.trim(),
+      credentialUrl: item.querySelector('[data-field="credentialUrl"]').value.trim(),
+      file: item.dataset.file || "",
+      fileName: item.dataset.fileName || "",
       description: item.querySelector('[data-field="description"]').value.trim(),
     })),
     services: [...serviceList.querySelectorAll("[data-service]")].map((item) => ({
@@ -471,7 +545,7 @@ async function compressImage(file) {
 }
 
 function moveItem(button) {
-  const item = button.closest("[data-experience], [data-education], [data-project]");
+  const item = button.closest("[data-experience], [data-education], [data-certificate], [data-project]");
   const list = item.parentElement;
   if (button.dataset.move === "up" && item.previousElementSibling) {
     list.insertBefore(item, item.previousElementSibling);
@@ -487,6 +561,7 @@ function updateItemNumbers(list) {
     "hero-phrase-list": "JUDUL",
     "experience-list": "PENGALAMAN",
     "education-list": "PENDIDIKAN",
+    "certificate-list": "SERTIFIKAT",
     "service-list": "LAYANAN",
     "project-list": "PROYEK",
     "social-list": "SOSIAL MEDIA",
@@ -607,6 +682,19 @@ document.querySelector("#add-education").addEventListener("click", () => {
   educationList.querySelector("[data-education]:last-child [data-field='institution']").focus();
 });
 
+document.querySelector("#add-certificate").addEventListener("click", () => {
+  const current = [...certificateList.querySelectorAll("[data-certificate]")].length;
+  if (current >= 20) {
+    showStatus("Maksimal 20 sertifikat.", "error");
+    return;
+  }
+  const items = readFormData().certificates;
+  items.push({ title: "", issuer: "", year: "", credentialUrl: "", file: "", fileName: "", description: "" });
+  renderCertificates(items);
+  markDirty();
+  certificateList.querySelector("[data-certificate]:last-child [data-field='title']").focus();
+});
+
 document.querySelector("#add-service").addEventListener("click", () => {
   const current = [...serviceList.querySelectorAll("[data-service]")].length;
   if (current >= 6) {
@@ -650,7 +738,7 @@ form.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button) return;
 
-  if (["hero-phrase", "experience", "education", "service", "project", "social"].includes(button.dataset.remove)) {
+  if (["hero-phrase", "experience", "education", "certificate", "service", "project", "social"].includes(button.dataset.remove)) {
     const item = button.closest(".repeat-item");
     const list = item.parentElement;
     item.remove();
@@ -664,6 +752,17 @@ form.addEventListener("click", (event) => {
     const preview = card.querySelector(".repeat-image-preview");
     preview.removeAttribute("src");
     preview.hidden = true;
+    markDirty();
+  } else if (button.hasAttribute("data-remove-certificate-file")) {
+    const card = button.closest("[data-certificate]");
+    card.dataset.file = "";
+    card.dataset.fileName = "";
+    const preview = card.querySelector(".repeat-image-preview");
+    const badge = card.querySelector(".certificate-file-badge");
+    preview.removeAttribute("src");
+    preview.hidden = true;
+    badge.hidden = true;
+    badge.textContent = "";
     markDirty();
   }
 });
@@ -702,6 +801,43 @@ projectList.addEventListener("change", async (event) => {
     const preview = card.querySelector(".repeat-image-preview");
     preview.src = image;
     preview.hidden = false;
+    markDirty();
+  } catch (error) {
+    showStatus(error.message, "error");
+  } finally {
+    input.value = "";
+  }
+});
+
+certificateList.addEventListener("change", async (event) => {
+  const input = event.target.closest("[data-certificate-file]");
+  if (!input) return;
+  const [file] = input.files;
+  if (!file) return;
+  const card = input.closest("[data-certificate]");
+  const preview = card.querySelector(".repeat-image-preview");
+  const badge = card.querySelector(".certificate-file-badge");
+  const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+
+  showStatus(isPdf ? "Membaca file PDF sertifikat…" : "Mengoptimalkan gambar sertifikat…");
+  try {
+    if (isPdf) {
+      const pdfData = await readPdfAsDataUrl(file);
+      card.dataset.file = pdfData;
+      card.dataset.fileName = file.name;
+      preview.removeAttribute("src");
+      preview.hidden = true;
+      badge.textContent = `PDF: ${file.name}`;
+      badge.hidden = false;
+    } else {
+      const imageData = await compressImage(file);
+      card.dataset.file = imageData;
+      card.dataset.fileName = file.name;
+      preview.src = imageData;
+      preview.hidden = false;
+      badge.hidden = true;
+      badge.textContent = "";
+    }
     markDirty();
   } catch (error) {
     showStatus(error.message, "error");
